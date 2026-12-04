@@ -2,7 +2,7 @@
 
 Plugin users get an update only when the version changes. See [Releasing](README.md#releasing).
 
-## 1.0.2 (2026-12-03)
+## 1.0.2 (2026-12-04)
 
 - Update the pinned ccusage dependency to 20.1.2. It counts subagent responses that older
   versions dropped when a token-count event repeated. Add regressions for single responses,
