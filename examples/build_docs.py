@@ -12,6 +12,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -50,8 +51,10 @@ def screenshot(svg, png):
     chrome = find_chromium()
     if not chrome:
         raise SystemExit("no headless Chromium found; set SESSION_RECEIPT_CHROMIUM")
+    receipt = ET.parse(svg).getroot()
+    width, height = (int(receipt.attrib[k]) for k in ("width", "height"))
     subprocess.run([chrome, "--headless", "--no-sandbox", "--hide-scrollbars", "--disable-gpu",
-                    "--window-size=600,591", "--screenshot=" + png, "file://" + svg],
+                    "--window-size=%d,%d" % (width, height), "--screenshot=" + png, "file://" + svg],
                    check=True, capture_output=True)
     return png
 

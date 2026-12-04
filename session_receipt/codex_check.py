@@ -1,11 +1,9 @@
 """Check ccusage's Codex counts against the rollouts' own per-response usage records.
 
-ccusage 20.0.38 to 20.0.44 can silently drop a spawned subagent's usage (ccusage/ccusage#1970):
-a subagent rollout with one response whose `token_count` event is written twice disappears, and
-with more responses the first one can be lost. Newer Codex rollouts also write one
-`token_usage_record` line per response, so this module adds up those lines and the receipt says
-how far ccusage's count is from them. Counts are never corrected: the receipt keeps ccusage's
-figures and states the gap.
+Codex rollouts can write both `token_count` events, which ccusage counts, and
+`token_usage_record` lines for each response. The two sources can disagree, for example when
+a response has a usage record but no `token_count` event. This module adds up the per-response
+records. The receipt keeps ccusage's figures and reports the gap.
 
 Only `token_usage_record` lines are parsed, and only their timestamp, response id and token
 numbers are kept. A record that is not well formed is skipped and counted, never fatal.

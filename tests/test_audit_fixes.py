@@ -1,9 +1,9 @@
 """Regressions from the 2026-10-25 real-log audit (all fixtures synthetic).
 
 F1. A Claude receipt whose every model is unpriced has an unknown total (null), not $0.
-F2. ccusage 20.0.38 can drop a spawned Codex subagent's usage. The receipt checks its Codex
-    counts against the rollout's own per-response `token_usage_record` lines and says how many
-    tokens ccusage missed.
+F2. Spawned Codex subagent responses with repeated `token_count` events are counted once.
+    Receipts check ccusage's counts against per-response `token_usage_record` lines and
+    report any discrepancies.
 F3. Codex subagent threads are separate sessions, so a Codex session receipt must not claim
     "counts include subagents".
 """
@@ -26,9 +26,11 @@ def usage(inp, cached, out):
             "output_tokens": out, "reasoning_output_tokens": 0, "total_tokens": inp + out}
 
 
-def rollout(home, tid, parent, records, token_count_repeats=1, start="2026-01-05T15-00-00"):
+def rollout(home, tid, parent, records, token_count_repeats=1, start="2026-01-05T15-00-00",
+            *, omit_token_counts=(), model_changes=None):
     """A paginated-format rollout: session_meta, turn_context, then per response one
-    token_usage_record followed by `token_count_repeats` identical token_count events."""
+    token_usage_record followed by `token_count_repeats` identical token_count events,
+    except for response indices in `omit_token_counts`."""
     meta = {"id": tid, "session_id": parent or tid, "cwd": "/home/alice/p", "originator": "codex-tui",
             "cli_version": "0.0.0", "model_provider": "openai", "history_mode": "paginated",
             "timestamp": "2026-01-05T15:00:00.000Z"}
@@ -45,16 +47,20 @@ def rollout(home, tid, parent, records, token_count_repeats=1, start="2026-01-05
              "payload": {"type": "message", "role": "user",
                          "content": [{"type": "input_text", "text": "PRIVATE-SAMPLE-TEXT"}]}}]
     total = usage(0, 0, 0)
+    model_changes = model_changes or {}
     for n, u in enumerate(records):
         total = {k: total[k] + u[k] for k in total}
         ts = "2026-01-05T15:00:%02d.000Z" % (2 + 3 * n)
+        if n in model_changes:
+            rows.append({"timestamp": ts, "type": "turn_context", "payload": {"model": model_changes[n]}})
         rows.append({"timestamp": ts, "type": "token_usage_record", "payload": {
             "thread_id": tid, "session_id": meta["session_id"], "turn_id": "t%d" % n, "root_turn_id": "r0",
             "response_id": "resp_%s_%d" % (tid[:4], n), "usage": u, "turn_token_usage": u,
             "thread_token_usage": total}})
-        for _ in range(token_count_repeats):
-            rows.append({"timestamp": ts, "type": "event_msg", "payload": {"type": "token_count", "info": {
-                "total_token_usage": total, "last_token_usage": u, "model_context_window": 100000}}})
+        if n not in omit_token_counts:
+            for _ in range(token_count_repeats):
+                rows.append({"timestamp": ts, "type": "event_msg", "payload": {"type": "token_count", "info": {
+                    "total_token_usage": total, "last_token_usage": u, "model_context_window": 100000}}})
     d = os.path.join(home, "sessions", "2026", "01", "05")
     os.makedirs(d, exist_ok=True)
     with open(os.path.join(d, "rollout-%s-%s.jsonl" % (start, tid)), "w") as f:
@@ -105,23 +111,63 @@ class F1ClaudeAllUnpriced(unittest.TestCase):
 
 @unittest.skipUnless(CCUSAGE_PRESENT, "needs ccusage (npm ci)")
 class F2CodexCountCheck(unittest.TestCase):
-    def test_dropped_subagent_is_reported_on_the_daily_receipt(self):
+    def test_daily_count_includes_subagent_with_repeated_token_counts(self):
         home = tempfile.mkdtemp()
         rollout(home, PARENT, None, [usage(1000, 0, 10)])
-        # the real-log shape ccusage drops: spawned subagent, one response, token_count written twice
+        # ccusage 20.0.38 dropped this spawned subagent's entire response.
         rollout(home, CHILD, PARENT, [usage(15000, 12000, 100)], token_count_repeats=2, start="2026-01-05T15-00-30")
         r, j, visible, _ = run("daily", "--date", "2026-01-05", "--source", "codex", "--codex-home", home)
         self.assertEqual(r.returncode, 0, r.stderr)
         rec = j["receipts"][0]
-        self.assertEqual(rec["totals"]["total_tokens"], 1010)      # what ccusage counted
+        totals = rec["totals"]
+        self.assertEqual((totals["input"], totals["cache_read"], totals["output"], totals["total_tokens"]),
+                         (4000, 12000, 110, 16110))
+        self.assertEqual(rec["count_check"], {"status": "ok", "log_tokens": 16110, "missing_tokens": 0,
+                                              "extra_tokens": 0, "skipped_records": 0})
+        self.assertNotIn("undercount", visible)
+
+    def test_subagent_session_counts_each_response_once(self):
+        first, second = usage(5000, 0, 100), usage(2000, 0, 300)
+        for responses, expected in (([first], 5100), ([first, second], 7400)):
+            with self.subTest(responses=len(responses)), tempfile.TemporaryDirectory() as home:
+                sid = rollout(home, CHILD, PARENT, responses, token_count_repeats=2)
+                r, j, _, _ = run("session", "--source", "codex", "--id", sid, "--codex-home", home)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                rec = j["receipts"][0]
+                self.assertEqual(rec["totals"]["total_tokens"], expected)
+                self.assertEqual(rec["count_check"], {"status": "ok", "log_tokens": expected, "missing_tokens": 0,
+                                                      "extra_tokens": 0, "skipped_records": 0})
+
+    def test_subagent_session_attributes_each_response_to_its_model(self):
+        with tempfile.TemporaryDirectory() as home:
+            sid = rollout(home, CHILD, PARENT, [usage(5000, 4000, 100), usage(2000, 500, 300)],
+                          token_count_repeats=2, model_changes={1: "gpt-5-mini"})
+            r, j, _, _ = run("session", "--source", "codex", "--id", sid, "--codex-home", home)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            rec = j["receipts"][0]
+            self.assertEqual({m["name"]: (m["input"], m["cache_read"], m["output"]) for m in rec["models"]},
+                             {"gpt-5": (1000, 4000, 100), "gpt-5-mini": (1500, 500, 300)})
+            self.assertEqual(rec["totals"]["total_tokens"], 7400)
+            self.assertEqual(rec["count_check"], {"status": "ok", "log_tokens": 7400, "missing_tokens": 0,
+                                                  "extra_tokens": 0, "skipped_records": 0})
+
+    def test_missing_subagent_token_count_is_reported_on_the_daily_receipt(self):
+        home = tempfile.mkdtemp()
+        rollout(home, PARENT, None, [usage(1000, 0, 10)])
+        rollout(home, CHILD, PARENT, [usage(15000, 12000, 100)], token_count_repeats=0, start="2026-01-05T15-00-30")
+        r, j, visible, _ = run("daily", "--date", "2026-01-05", "--source", "codex", "--codex-home", home)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        rec = j["receipts"][0]
+        self.assertEqual(rec["totals"]["total_tokens"], 1010)
         self.assertEqual(rec["count_check"], {"status": "undercount", "log_tokens": 16110, "missing_tokens": 15100,
                                               "extra_tokens": 0, "skipped_records": 0})
-        self.assertTrue(rec["totals"]["partial"])                   # the counts are a lower bound
+        self.assertTrue(rec["totals"]["partial"])
         self.assertIn("undercount: the Codex logs record 15,100 tokens that ccusage did not count", visible)
+        self.assertIn("The counts and cost on this receipt exclude them.", visible)
 
     def test_only_usage_of_the_day_dropped_still_gets_a_receipt(self):
         home = tempfile.mkdtemp()
-        rollout(home, CHILD, PARENT, [usage(15000, 12000, 100)], token_count_repeats=2)
+        rollout(home, CHILD, PARENT, [usage(15000, 12000, 100)], token_count_repeats=0)
         r, j, visible, _ = run("daily", "--date", "2026-01-05", "--source", "codex", "--codex-home", home)
         self.assertEqual(r.returncode, 0, r.stderr)
         rec = j["receipts"][0]
@@ -131,7 +177,7 @@ class F2CodexCountCheck(unittest.TestCase):
 
     def test_dropped_codex_day_shows_on_a_both_sources_receipt(self):
         home, claude = tempfile.mkdtemp(), tempfile.mkdtemp()
-        rollout(home, CHILD, PARENT, [usage(15000, 12000, 100)], token_count_repeats=2)
+        rollout(home, CHILD, PARENT, [usage(15000, 12000, 100)], token_count_repeats=0)
         claude_unpriced(claude)
         r, j, visible, _ = run("daily", "--date", "2026-01-05", "--source", "both",
                                "--codex-home", home, "--claude-dir", claude)
@@ -141,21 +187,21 @@ class F2CodexCountCheck(unittest.TestCase):
 
     def test_session_id_of_a_dropped_rollout_explains(self):
         home = tempfile.mkdtemp()
-        sid = rollout(home, CHILD, PARENT, [usage(15000, 12000, 100)], token_count_repeats=2)
+        sid = rollout(home, CHILD, PARENT, [usage(15000, 12000, 100)], token_count_repeats=0)
         r, _, _, _ = run("session", "--source", "codex", "--id", sid, "--codex-home", home)
         self.assertEqual(r.returncode, 2)
         self.assertIn("record 15,100 tokens for it, which ccusage did not count", r.stderr)
+        self.assertIn("A daily receipt for that day shows the gap.", r.stderr)
 
     def test_partial_drop_in_a_session_receipt(self):
         home = tempfile.mkdtemp()
-        sid = rollout(home, CHILD, PARENT, [usage(5000, 0, 100), usage(2000, 0, 300)], token_count_repeats=2)
+        sid = rollout(home, CHILD, PARENT, [usage(5000, 0, 100), usage(2000, 0, 300)], omit_token_counts=(0,))
         r, j, visible, _ = run("session", "--source", "codex", "--id", sid, "--codex-home", home)
         self.assertEqual(r.returncode, 0, r.stderr)
         rec = j["receipts"][0]
-        self.assertEqual(rec["count_check"]["status"], "undercount")
-        self.assertEqual(rec["count_check"]["log_tokens"], 7400)
-        self.assertEqual(rec["count_check"]["missing_tokens"], 7400 - rec["totals"]["total_tokens"])
-        self.assertGreater(rec["count_check"]["missing_tokens"], 0)
+        self.assertEqual(rec["totals"]["total_tokens"], 2300)
+        self.assertEqual(rec["count_check"], {"status": "undercount", "log_tokens": 7400, "missing_tokens": 5100,
+                                              "extra_tokens": 0, "skipped_records": 0})
 
     def test_matching_counts_are_ok_and_silent(self):
         home = tempfile.mkdtemp()

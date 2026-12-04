@@ -1,7 +1,7 @@
 {
- "as_of": "2026-10-21",
- "checked": "2026-10-21",
- "fetched_at": "2026-10-21T21:09:56Z",
+ "as_of": "2026-12-03",
+ "checked": "2026-12-03",
+ "fetched_at": "2026-12-03T18:55:35Z",
  "models": {
   "anthropic/claude-fable-5": {
    "completion": "0.00005",
@@ -17,6 +17,14 @@
    "input_cache_write": "0.0000125",
    "input_cache_write_1h": "0.00002",
    "prompt": "0.00001",
+   "web_search": "0.01"
+  },
+  "anthropic/claude-fable-5.2": {
+   "completion": "0.00004",
+   "input_cache_read": "0.0000002",
+   "input_cache_write": "0.00001",
+   "input_cache_write_1h": "0.000016",
+   "prompt": "0.000008",
    "web_search": "0.01"
   },
   "anthropic/claude-haiku-4.5": {
@@ -143,10 +151,6 @@
    "prompt": "0.000002",
    "web_search": "0.01"
   },
-  "openai/gpt-3.5-turbo": {
-   "completion": "0.0000015",
-   "prompt": "0.0000005"
-  },
   "openai/gpt-3.5-turbo-0613": {
    "completion": "0.000002",
    "prompt": "0.000001"
@@ -155,17 +159,9 @@
    "completion": "0.000004",
    "prompt": "0.000003"
   },
-  "openai/gpt-3.5-turbo-instruct": {
-   "completion": "0.000002",
-   "prompt": "0.0000015"
-  },
   "openai/gpt-4": {
    "completion": "0.00006",
    "prompt": "0.00003"
-  },
-  "openai/gpt-4-turbo": {
-   "completion": "0.00003",
-   "prompt": "0.00001"
   },
   "openai/gpt-4.1": {
    "completion": "0.000008",
@@ -181,9 +177,8 @@
   },
   "openai/gpt-4.1-nano": {
    "completion": "0.0000004",
-   "input_cache_read": "0.000000025",
-   "prompt": "0.0000001",
-   "web_search": "0.01"
+   "input_cache_read": "0.00000003",
+   "prompt": "0.0000001"
   },
   "openai/gpt-4o": {
    "completion": "0.00001",
@@ -227,13 +222,6 @@
    "prompt": "0.00001",
    "web_search": "0.01"
   },
-  "openai/gpt-5-image-mini": {
-   "completion": "0.000002",
-   "image_output": "0.000008",
-   "input_cache_read": "0.00000025",
-   "prompt": "0.0000025",
-   "web_search": "0.01"
-  },
   "openai/gpt-5-mini": {
    "completion": "0.000002",
    "input_cache_read": "0.000000025",
@@ -260,20 +248,17 @@
   "openai/gpt-5.1-codex": {
    "completion": "0.00001",
    "input_cache_read": "0.00000013",
-   "prompt": "0.00000125",
-   "web_search": "0.01"
+   "prompt": "0.00000125"
   },
   "openai/gpt-5.1-codex-max": {
    "completion": "0.00001",
    "input_cache_read": "0.000000125",
-   "prompt": "0.00000125",
-   "web_search": "0.01"
+   "prompt": "0.00000125"
   },
   "openai/gpt-5.1-codex-mini": {
    "completion": "0.000002",
    "input_cache_read": "0.00000003",
-   "prompt": "0.00000025",
-   "web_search": "0.01"
+   "prompt": "0.00000025"
   },
   "openai/gpt-5.2": {
    "completion": "0.000014",
@@ -284,14 +269,12 @@
   "openai/gpt-5.2-chat": {
    "completion": "0.000014",
    "input_cache_read": "0.000000175",
-   "prompt": "0.00000175",
-   "web_search": "0.01"
+   "prompt": "0.00000175"
   },
   "openai/gpt-5.2-codex": {
    "completion": "0.000014",
    "input_cache_read": "0.000000175",
-   "prompt": "0.00000175",
-   "web_search": "0.01"
+   "prompt": "0.00000175"
   },
   "openai/gpt-5.2-pro": {
    "completion": "0.000168",
@@ -408,35 +391,35 @@
    "web_search": "0.01"
   },
   "openai/gpt-5.6-sol": {
-   "completion": "0.00002",
-   "input_cache_read": "0.0000004",
-   "input_cache_write": "0.000005",
+   "completion": "0.00003",
+   "input_cache_read": "0.0000005",
+   "input_cache_write": "0.00000625",
    "overrides": [
     {
-     "completion": "0.00003",
-     "input_cache_read": "0.0000008",
-     "input_cache_write": "0.00001",
+     "completion": "0.000045",
+     "input_cache_read": "0.000001",
+     "input_cache_write": "0.0000125",
      "min_prompt_tokens": 272000,
-     "prompt": "0.000008"
+     "prompt": "0.00001"
     }
    ],
-   "prompt": "0.000004",
+   "prompt": "0.000005",
    "web_search": "0.01"
   },
   "openai/gpt-5.6-sol-pro": {
-   "completion": "0.00002",
-   "input_cache_read": "0.0000004",
-   "input_cache_write": "0.000005",
+   "completion": "0.00003",
+   "input_cache_read": "0.0000005",
+   "input_cache_write": "0.00000625",
    "overrides": [
     {
-     "completion": "0.00003",
-     "input_cache_read": "0.0000008",
-     "input_cache_write": "0.00001",
+     "completion": "0.000045",
+     "input_cache_read": "0.000001",
+     "input_cache_write": "0.0000125",
      "min_prompt_tokens": 272000,
-     "prompt": "0.000008"
+     "prompt": "0.00001"
     }
    ],
-   "prompt": "0.000004",
+   "prompt": "0.000005",
    "web_search": "0.01"
   },
   "openai/gpt-5.6-terra": {
@@ -599,6 +582,102 @@
    "prompt": "0.000002",
    "web_search": "0.01"
   },
+  "openai/gpt-6.1-terra": {
+   "completion": "0.000005",
+   "input_cache_read": "0.00000005",
+   "input_cache_write": "0.00000125",
+   "overrides": [
+    {
+     "completion": "0.0000075",
+     "input_cache_read": "0.0000001",
+     "input_cache_write": "0.0000025",
+     "min_prompt_tokens": 272000,
+     "prompt": "0.000002"
+    }
+   ],
+   "prompt": "0.000001",
+   "web_search": "0.01"
+  },
+  "openai/gpt-6.1-terra-pro": {
+   "completion": "0.000005",
+   "input_cache_read": "0.00000005",
+   "input_cache_write": "0.00000125",
+   "overrides": [
+    {
+     "completion": "0.0000075",
+     "input_cache_read": "0.0000001",
+     "input_cache_write": "0.0000025",
+     "min_prompt_tokens": 272000,
+     "prompt": "0.000002"
+    }
+   ],
+   "prompt": "0.000001",
+   "web_search": "0.01"
+  },
+  "openai/gpt-6.2-astra": {
+   "completion": "0.00004",
+   "input_cache_read": "0.0000004",
+   "input_cache_write": "0.00001",
+   "overrides": [
+    {
+     "completion": "0.00006",
+     "input_cache_read": "0.0000008",
+     "input_cache_write": "0.00002",
+     "min_prompt_tokens": 272000,
+     "prompt": "0.000016"
+    }
+   ],
+   "prompt": "0.000008",
+   "web_search": "0.01"
+  },
+  "openai/gpt-6.2-astra-pro": {
+   "completion": "0.00004",
+   "input_cache_read": "0.0000004",
+   "input_cache_write": "0.00001",
+   "overrides": [
+    {
+     "completion": "0.00006",
+     "input_cache_read": "0.0000008",
+     "input_cache_write": "0.00002",
+     "min_prompt_tokens": 272000,
+     "prompt": "0.000016"
+    }
+   ],
+   "prompt": "0.000008",
+   "web_search": "0.01"
+  },
+  "openai/gpt-6.2-sol": {
+   "completion": "0.00001",
+   "input_cache_read": "0.0000001",
+   "input_cache_write": "0.0000025",
+   "overrides": [
+    {
+     "completion": "0.000015",
+     "input_cache_read": "0.0000002",
+     "input_cache_write": "0.000005",
+     "min_prompt_tokens": 272000,
+     "prompt": "0.000004"
+    }
+   ],
+   "prompt": "0.000002",
+   "web_search": "0.01"
+  },
+  "openai/gpt-6.2-sol-pro": {
+   "completion": "0.00001",
+   "input_cache_read": "0.0000001",
+   "input_cache_write": "0.0000025",
+   "overrides": [
+    {
+     "completion": "0.000015",
+     "input_cache_read": "0.0000002",
+     "input_cache_write": "0.000005",
+     "min_prompt_tokens": 272000,
+     "prompt": "0.000004"
+    }
+   ],
+   "prompt": "0.000002",
+   "web_search": "0.01"
+  },
   "openai/gpt-audio": {
    "audio": "0.000032",
    "audio_output": "0.000064",
@@ -618,30 +697,19 @@
    "web_search": "0.01"
   },
   "openai/gpt-oss-120b": {
-   "completion": "0.0000006",
-   "input_cache_read": "0.000000075",
-   "prompt": "0.00000015"
+   "completion": "0.000000187",
+   "input_cache_read": "0.00000003",
+   "prompt": "0.00000003"
   },
   "openai/gpt-oss-20b": {
-   "completion": "0.00000009",
-   "input_cache_read": "0.000000009",
-   "prompt": "0.000000018"
+   "completion": "0.00000036",
+   "input_cache_read": "0.00000009",
+   "prompt": "0.00000017"
   },
   "openai/gpt-oss-safeguard-20b": {
-   "completion": "0.0000003",
-   "input_cache_read": "0.0000000375",
-   "prompt": "0.000000075"
-  },
-  "openai/o1": {
-   "completion": "0.00006",
-   "input_cache_read": "0.0000075",
-   "prompt": "0.000015",
-   "web_search": "0.01"
-  },
-  "openai/o1-pro": {
-   "completion": "0.0006",
-   "prompt": "0.00015",
-   "web_search": "0.01"
+   "completion": "0.00000036",
+   "input_cache_read": "0.00000009",
+   "prompt": "0.00000017"
   },
   "openai/o3": {
    "completion": "0.000008",
@@ -649,42 +717,18 @@
    "prompt": "0.000002",
    "web_search": "0.01"
   },
-  "openai/o3-mini": {
-   "completion": "0.0000044",
-   "input_cache_read": "0.00000055",
-   "prompt": "0.0000011",
-   "web_search": "0.01"
-  },
-  "openai/o3-mini-high": {
-   "completion": "0.0000044",
-   "input_cache_read": "0.00000055",
-   "prompt": "0.0000011",
-   "web_search": "0.01"
-  },
   "openai/o3-pro": {
    "completion": "0.00008",
    "prompt": "0.00002",
-   "web_search": "0.01"
-  },
-  "openai/o4-mini": {
-   "completion": "0.0000044",
-   "input_cache_read": "0.000000275",
-   "prompt": "0.0000011",
-   "web_search": "0.01"
-  },
-  "openai/o4-mini-high": {
-   "completion": "0.0000044",
-   "input_cache_read": "0.000000275",
-   "prompt": "0.0000011",
    "web_search": "0.01"
   }
  },
  "notes": [
   "Generated by `session-receipt update-prices`; do not hand-edit.",
-  "OpenRouter passes Anthropic's list prices through; spot-checked against docs.claude.com/en/docs/about-claude/pricing on 2026-10-21.",
+  "Rates come from OpenRouter's model list. Provider pricing is documented at https://platform.claude.com/docs/en/about-claude/pricing; this command does not verify that page.",
   "`tiers` = long-prompt rates; pricecheck probes stay below them."
  ],
- "sha256": "30ea0c349a7c8693746f365dd75437db1db3611797cbb663cc89f880cb13c529",
+ "sha256": "b7db6a6f46755c380702ad885c32d1a09ae0587887a690c35c89fde716bce479",
  "source": "OpenRouter list",
  "unit": "USD per million tokens (MTok)",
  "url": "https://openrouter.ai/api/v1/models"

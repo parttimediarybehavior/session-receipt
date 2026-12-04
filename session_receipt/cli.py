@@ -153,8 +153,8 @@ def select_sessions(args, now):
             if "codex" in _sources(args):
                 n = codex_check.uncounted_session(args.id, args.codex_home)
                 if n:
-                    extra = ("; the Codex logs record %s tokens for it, which ccusage did not count "
-                             "(see ccusage/ccusage#1970); a daily receipt for that day shows the gap"
+                    extra = (". The Codex logs record %s tokens for it, which ccusage did not count. "
+                             "A daily receipt for that day shows the gap."
                              % "{:,}".format(n))
             raise NotFound("session %r not found in source(s): %s%s" % (args.id, ", ".join(_sources(args)), extra))
         raise NotFound("no sessions found for %s to %s (source(s): %s). Pass --since/--until or "

@@ -175,8 +175,8 @@ def _block(c, r, private, show_env, notes):
                % fmt_int(t.get("reasoning", 0)), 10, fill="#444")
         cc = r.count_check or {}
         if cc.get("status") == "undercount":
-            c.wrapped("undercount: the Codex logs record %s tokens that ccusage did not count (a ccusage "
-                      "gap seen with some subagent threads). The counts and cost on this receipt exclude them."
+            c.wrapped("undercount: the Codex logs record %s tokens that ccusage did not count. "
+                      "The counts and cost on this receipt exclude them."
                       % fmt_int(cc["missing_tokens"]), 96, size=10, weight="bold")
         elif cc.get("status") == "mismatch":
             c.wrapped("count check: ccusage counted %s more tokens than the Codex logs' per-response records "
