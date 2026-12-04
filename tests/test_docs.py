@@ -1,5 +1,6 @@
 """The static demo in docs/ must match what the tool renders today, and stay synthetic."""
-import os, re, sys, tempfile, unittest
+import os, re, struct, sys, tempfile, unittest
+import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
@@ -13,6 +14,15 @@ def read(p):
 
 
 class Docs(unittest.TestCase):
+    def test_preview_contains_the_full_receipt(self):
+        svg = ET.parse(os.path.join(DOCS, "examples", "claude-session.svg")).getroot()
+        with open(os.path.join(DOCS, "preview.png"), "rb") as f:
+            header = f.read(24)
+        self.assertEqual(header[:8], b"\x89PNG\r\n\x1a\n")
+        width, height = struct.unpack(">II", header[16:24])
+        self.assertEqual((width, height), (int(svg.attrib["width"]), int(svg.attrib["height"])),
+                         "preview is cropped or stale: run python3 examples/build_docs.py --png")
+
     def test_examples_are_current(self):
         with tempfile.TemporaryDirectory() as t:
             fresh = sorted(os.path.basename(p) for p in build_docs.build(t))

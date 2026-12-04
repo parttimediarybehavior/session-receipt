@@ -1,13 +1,13 @@
 # Third-party notices
 
-## ccusage 20.0.38 (pinned in `package.json`)
+## ccusage 20.1.2 (pinned in `package.json`)
 
 Session Receipt runs the `ccusage` command-line tool as a subprocess. It is not
 copied into this repository. Claude Code installs it with the plugin; elsewhere, install it
 with `npm ci`.
 
-- npm package `ccusage` 20.0.38, license field: MIT
-- native binary package `@ccusage/ccusage-linux-x64` 20.0.38, license field: MIT
+- npm package `ccusage` 20.1.2, license field: MIT
+- native binary package `@ccusage/ccusage-linux-x64` 20.1.2, license field: MIT
   (other platforms use the matching `@ccusage/ccusage-<platform>` package)
 
 The ccusage license, reproduced verbatim from `node_modules/ccusage/LICENSE`:

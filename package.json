@@ -1,10 +1,10 @@
 {
   "name": "session-receipt",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Pins the ccusage version Session Receipt runs. Claude Code installs it with the plugin; elsewhere run `npm ci`.",
   "license": "MIT",
   "dependencies": {
-    "ccusage": "20.0.38"
+    "ccusage": "20.1.2"
   }
 }

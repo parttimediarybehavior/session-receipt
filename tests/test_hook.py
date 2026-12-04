@@ -249,7 +249,8 @@ class SpacedCommandLaunch(HookFixture):
 
     @classmethod
     def setUpClass(cls):
-        cls.base = os.path.join(tempfile.mkdtemp(), "Jane Doe", "session receipt")
+        # macOS resolves /var to /private/var when Python reports its executable.
+        cls.base = os.path.join(os.path.realpath(tempfile.mkdtemp()), "Jane Doe", "session receipt")
         env_dir = os.path.join(cls.base, ".venv")
         venv.create(env_dir, with_pip=False, symlinks=os.name != "nt")
         cls.python = os.path.join(env_dir, "Scripts", "python.exe") if os.name == "nt" \

@@ -22,15 +22,15 @@
         }
       ],
       "pricing_provenance": {
-        "as_of": "2026-10-21",
-        "checked": "2026-10-21",
+        "as_of": "2026-12-03",
+        "checked": "2026-12-03",
         "overrides_sha256": "56f81781c8e4c6c4edd3b3006677e01c285f05747d69687b0b54ab84d2260205",
         "source": "OpenRouter list"
       },
       "provisional": false,
       "session_ref": "session #d000f7",
       "source": "codex",
-      "tool_version": "ccusage 20.0.38",
+      "tool_version": "ccusage 20.1.2",
       "totals": {
         "cache_read": 1900,
         "cache_write": 0,

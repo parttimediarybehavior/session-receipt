@@ -33,7 +33,7 @@ On older versions:
 /plugin install session-receipt@session-receipt
 ```
 
-Claude Code installs the pinned ccusage 20.0.38 (MIT) with the plugin. Then ask Claude for a
+Claude Code installs the pinned ccusage 20.1.2 (MIT) with the plugin. Then ask Claude for a
 receipt, or run `/session-receipt:receipt`. If something is missing, the skill runs
 `session-receipt doctor`, which checks Python, the time zone database and ccusage, and prints the
 exact fix for each problem. On Windows the first run usually asks for one extra command, which
@@ -75,10 +75,11 @@ python3 -m unittest discover -s tests
 
 No wheel is published. The code uses the Python standard library only (plus `tzdata` on Windows).
 ccusage ships a native binary per platform (darwin/linux/win32, x64/arm64); **only Linux x64 and
-Windows 10 x64 have been tested on real logs** (Windows by hand on one machine; CI on Windows
-uses synthetic fixtures only; see [Windows](#windows)). For an offline machine, run `npm ci`
+Windows 10 x64 have been tested on real logs** (Windows by hand on one machine; CI uses
+synthetic fixtures; see [Windows](#windows)). The CI matrix also includes macOS, but a real-log
+check and a manual plugin/hook check on a Mac are still needed. For an offline machine, run `npm ci`
 elsewhere and copy `node_modules/` across, or point `SESSION_RECEIPT_CCUSAGE` at an existing
-ccusage 20.0.38. Nothing is written outside the project folder except receipts where you ask for
+ccusage 20.1.2. Nothing is written outside the project folder except receipts where you ask for
 them, the optional price-check cache in `~/.cache/session-receipt/` (or
 `$SESSION_RECEIPT_CACHE_DIR`), and the automatic receipts described under
 [Claude Code plugin](#claude-code-plugin).
@@ -190,9 +191,11 @@ disagree it writes an override, so receipts are costed at the snapshot's prices.
 long-prompt tier are never overridden, because a flat override would erase the tier; a
 disagreement there stays on the receipt as a warning. The receipt footer says
 "checked against the OpenRouter list as of <date>". Prices are only as current as the last
-`update-prices`. On 2026-10-21, ccusage agreed with OpenRouter on all 15 Claude models and all
-five rate types, so no overrides were needed. OpenRouter passes Anthropic's list prices through;
-a spot check against Anthropic's pricing page that day agreed. The tool never writes under `~/.claude` or `~/.codex`.
+`update-prices`. On 2026-12-03, ccusage 20.1.2 agreed with OpenRouter on all 16 Claude models
+and all five standard rate types, so no overrides were needed. The new Claude Fable 5.2
+entry also matched [Anthropic's pricing table](https://platform.claude.com/docs/en/about-claude/pricing).
+This checks the stored list-price estimate, not an account's bill. The tool never writes under
+`~/.claude` or `~/.codex`.
 
 **If an update fails.** All three files are first built in a staging directory,
 `pricing/.update-*`, the ccusage probes run against that staged copy, and the staged files are
@@ -257,11 +260,14 @@ always escaped before they reach HTML or SVG.
   Codex prices are not checked against the snapshot yet, so they read "unverified". A model
   ccusage cannot price reads "unknown" and the subtotal is partial (or unknown if no model in
   it is priced). Allocating cost across models is never guessed.
-- Codex count check: ccusage 20.0.38 to 20.0.44 can drop a spawned subagent thread's usage
-  ([ccusage#1970](https://github.com/ccusage/ccusage/issues/1970): a one-response subagent whose
-  `token_count` event is written twice). Newer Codex rollouts record every response in a
-  `token_usage_record` line, so Codex receipts add those up (token numbers and timestamps only)
-  and compare. The counts and cost stay ccusage's. JSON carries `count_check` with a `status`:
+  Model labels are ccusage's normalized names and can differ from the raw log identifiers,
+  including those used by automated review threads.
+- Codex count check: receipts add up per-response `token_usage_record` lines (token numbers
+  and timestamps only) and compare them with ccusage. This caught a subagent-counting bug in
+  older versions ([ccusage#1970](https://github.com/ccusage/ccusage/issues/1970)). The pinned
+  20.1.2 passes regressions for repeated token-count events and a subagent that switches models.
+  The independent check remains, including when token-count events are missing. The counts
+  and cost stay ccusage's. JSON carries `count_check` with a `status`:
   - `undercount`: the logs record tokens ccusage did not count. The receipt says so, and
     `totals.partial` is true because the counts and cost are a lower bound. If ccusage counted
     nothing for a day, the daily receipt still gets a Codex block showing 0 and the gap.

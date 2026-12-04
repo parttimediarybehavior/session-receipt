@@ -2,6 +2,18 @@
 
 Plugin users get an update only when the version changes. See [Releasing](README.md#releasing).
 
+## 1.0.2 (2026-12-04)
+
+- Update the pinned ccusage dependency to 20.1.2. It counts subagent responses that older
+  versions dropped when a token-count event repeated. Add regressions for single responses,
+  multiple responses and a model switch. Keep independent checks for missing usage.
+- Refresh the price snapshot to December 3, 2026. It adds Claude Fable 5.2;
+  all 16 Claude models match ccusage's five standard token rates without overrides.
+  Codex prices remain unverified.
+- Add macOS to the test workflow. A manual Mac installation and plugin/hook check
+  on real logs is still needed.
+- Size the preview image to the receipt so its footer is not clipped.
+
 ## 1.0.1 (2026-10-26)
 
 ### Plugin updates

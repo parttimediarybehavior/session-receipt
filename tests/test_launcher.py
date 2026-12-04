@@ -1,6 +1,8 @@
 """bin/ launchers and `doctor`: run the CLI from a checkout or plugin with no pip install."""
 import io
+import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -65,9 +67,11 @@ class Doctor(unittest.TestCase):
 
     @unittest.skipUnless(CCUSAGE_PRESENT, "needs ccusage (npm ci)")
     def test_all_present(self):
+        with open(os.path.join(ROOT, "package.json"), encoding="utf-8") as manifest:
+            pinned = json.load(manifest)["dependencies"]["ccusage"]
         r = self.run_doctor({"SESSION_RECEIPT_CCUSAGE": ""})
         self.assertEqual(r.returncode, 0, r.stdout)
-        self.assertRegex(r.stdout, r"ok +ccusage +ccusage 20\.0\.38")
+        self.assertRegex(r.stdout, r"(?m)^ok +ccusage +ccusage " + re.escape(pinned) + r" \(")
         self.assertNotIn("MISSING", r.stdout)
 
 
